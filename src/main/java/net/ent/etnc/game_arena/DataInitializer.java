@@ -10,6 +10,7 @@ import net.ent.etnc.game_arena.repositories.QuizRepository;
 import net.ent.etnc.game_arena.repositories.UserRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,6 +29,13 @@ public class DataInitializer implements CommandLineRunner {
     private final QuizRepository quizRepository;
     private final PasswordEncoder passwordEncoder;
 
+    /**
+     * Comptes de démo (admin/admin...) : pratiques en local, dangereux sur un
+     * serveur public. APP_DEMO_UTILISATEURS=false les désactive en production.
+     */
+    @Value("${app.demo.utilisateurs:true}")
+    private boolean utilisateursDemo;
+
     public DataInitializer(UserRepository userRepository, QuizRepository quizRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.quizRepository = quizRepository;
@@ -37,11 +45,12 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (userRepository.count() > 0) return; // déjà initialisé
-
-        createUser("admin", "admin", Role.ADMIN);
-        createUser("tanguy", "1595", Role.USER);
-        createUser("gloo", "1234", Role.USER);
+        if (utilisateursDemo && userRepository.count() == 0) {
+            createUser("admin", "admin", Role.ADMIN);
+            createUser("tanguy", "1595", Role.USER);
+            createUser("gloo", "1234", Role.USER);
+        }
+        if (quizRepository.count() > 0) return; // quiz déjà initialisés
 
         quizRepository.save(buildGeographie());
         quizRepository.save(buildSciences());

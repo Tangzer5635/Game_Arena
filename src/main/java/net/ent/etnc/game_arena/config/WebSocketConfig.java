@@ -1,5 +1,6 @@
 package net.ent.etnc.game_arena.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
@@ -12,6 +13,10 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final WebSocketJwtInterceptor webSocketJwtInterceptor;
+
+    /** Origines du front autorisees (APP_CORS_ALLOWED_ORIGINS en production). */
+    @Value("${app.cors.allowed-origins:http://localhost:5173,http://172.16.64.192:5173}")
+    private String[] originesAutorisees;
 
     public WebSocketConfig(
             WebSocketJwtInterceptor webSocketJwtInterceptor
@@ -33,10 +38,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
             StompEndpointRegistry registry
     ) {
         registry.addEndpoint("/ws")
-                .setAllowedOriginPatterns(
-                        "http://localhost:5173",
-                        "http://172.16.64.192:5173"
-                )
+                .setAllowedOriginPatterns(originesAutorisees)
                 .withSockJS();
     }
 

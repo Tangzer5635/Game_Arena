@@ -2,6 +2,7 @@ package net.ent.etnc.game_arena.security;
 
 import net.ent.etnc.game_arena.security.jwt.AuthJwtFilter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -37,6 +38,10 @@ public class WebSecurityConfig {
 
     private final UserDetailsService userDetailsService;
 
+    /** Origines du front autorisees (APP_CORS_ALLOWED_ORIGINS en production). */
+    @Value("${app.cors.allowed-origins:http://localhost:5173,http://172.16.64.192:5173}")
+    private List<String> originesAutorisees;
+
     @Autowired
     public WebSecurityConfig(UserDetailsService userDetailsService) {
         this.userDetailsService = userDetailsService;
@@ -67,10 +72,7 @@ public class WebSecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of(
-                "http://localhost:5173",
-                "http://172.16.64.192:5173"
-        ));
+        configuration.setAllowedOrigins(originesAutorisees);
 
         configuration.setAllowedMethods(List.of(
                 "GET",

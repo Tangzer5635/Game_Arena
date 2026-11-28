@@ -1,10 +1,10 @@
 import { Client, type IMessage } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 
-const API_URL =
-    window.location.hostname === "localhost"
-        ? "http://localhost:8080"
-        : `http://${window.location.hostname}:8080`;
+// En production, nginx relaie /ws vers le backend sur la meme origine (HTTPS).
+const API_URL = import.meta.env.DEV
+    ? `http://${window.location.hostname}:8080`
+    : window.location.origin;
 
 export interface GameReponse {
     id: number;
